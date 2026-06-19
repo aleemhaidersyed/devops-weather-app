@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: weather-backend
+  labels:
+    app: weather-backend
+spec:
+  # 1. Dynamic Replica Count
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: weather-backend
+  template:
+    metadata:
+      labels:
+        app: weather-backend
+    spec:
+      containers:
+      - name: weather-backend
+        # 2. Dynamic Docker Image Path
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        
+        # 3. Dynamic Port Configuration
+        ports:
+        - containerPort: {{ .Values.service.targetPort }}
+          name: http
+        
+        # 4. Dynamic Environment Variables
+        env:
+        - name: WEATHER_API_KEY
+          value: "{{ .Values.env.weatherApiKey }}"
+        
+        # 5. Dynamic Resource Limits (Cgroups)
+        resources:
+          limits:
+            cpu: {{ .Values.resources.limits.cpu }}
+            memory: {{ .Values.resources.limits.memory }}
+          requests:
+            cpu: {{ .Values.resources.requests.cpu }}
+            memory: {{ .Values.resources.requests.memory }}
+
+        # 6. Guru Concept: Self-Healing Probes
+        # We use a TCP socket check on port 5000. If the app stops listening,
+        # Kubernetes restarts the container automatically.
+        livenessProbe:
+          tcpSocket:
+            port: {{ .Values.service.targetPort }}
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        readinessProbe:
+          tcpSocket:
+            port: {{ .Values.service.targetPort }}
+          initialDelaySeconds: 10
+          periodSeconds: 10

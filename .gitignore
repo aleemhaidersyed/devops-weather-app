@@ -1,0 +1,13 @@
+# Python virtual environment sandbox
+backend/venv/
+__pycache__/
+*.pyc
+
+# Local SQLite test database
+backend/weather.db
+
+# Terraform state and download cache
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.backup
+terraform/.terraform.lock.hcl

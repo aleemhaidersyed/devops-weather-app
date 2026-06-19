@@ -1,0 +1,27 @@
+# The number of running container copies (Pods) we want
+replicaCount: 2
+
+# Docker Image configurations
+image:
+  repository: ghcr.io/aleemhaider/weather-backend
+  pullPolicy: Always
+  tag: "latest"
+
+# Kubernetes Service configuration (The internal Waiter)
+service:
+  type: ClusterIP
+  port: 80         # The port other services inside the cluster use to talk to us
+  targetPort: 5000 # The actual port our Python app inside the container listens on
+
+# Environment variables to pass into the container
+env:
+  weatherApiKey: "mock-key"
+
+# Resource limits (Cgroups) to prevent our container from crashing the host server
+resources:
+  limits:
+    cpu: 200m     # Max 0.2 of a CPU core
+    memory: 256Mi # Max 256 Megabytes of RAM
+  requests:
+    cpu: 100m     # Reserved 0.1 of a CPU core
+    memory: 128Mi # Reserved 128 Megabytes of RAM
